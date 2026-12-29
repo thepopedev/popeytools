@@ -1,0 +1,32 @@
+{
+  "name": "motion-suite",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lint:host": "eslint --config eslint.host.config.mjs src/host",
+    "lint:ui": "eslint src/ui",
+    "typecheck": "tsc --noEmit",
+    "build:host": "node scripts/build-host.mjs",
+    "build:ui": "vite build",
+    "build:cep": "node scripts/copy-cep.mjs",
+    "build": "npm run lint:host && npm run lint:ui && npm run typecheck && npm run build:host && npm run build:ui && npm run build:cep",
+    "deploy:win": "node scripts/deploy-win.mjs",
+    "test": "vitest run",
+    "pack:zxp": "node scripts/pack-zxp.mjs"
+  },
+  "dependencies": {
+    "react": "19.0.1",
+    "react-dom": "19.0.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/react": "19.0.10",
+    "@types/react-dom": "19.0.4",
+    "@vitejs/plugin-react": "4.3.4",
+    "eslint": "10.17.0",
+    "typescript": "5.8.3",
+    "typescript-eslint": "8.79.0",
+    "vite": "6.4.6",
+    "vitest": "5.1.2"
+  }
+}
