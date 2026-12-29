@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { QUICK_TOOL_CATALOG } from "../src/shared/models/quickTools";
 import {
+  buildQuickAlignCall,
   buildQuickToolCall,
   formatQuickToolSummary,
-  parsePositiveStepInput,
 } from "../src/ui/screens/QuickToolsScreen";
 
 describe("QuickToolsScreen helpers", () => {
@@ -42,15 +42,27 @@ describe("QuickToolsScreen helpers", () => {
     ]);
   });
 
-  it("parses positive integer step inputs strictly", () => {
-    expect(parsePositiveStepInput("1", 3)).toBe(1);
-    expect(parsePositiveStepInput("12", 1)).toBe(12);
-    expect(parsePositiveStepInput(" 5 ", 1)).toBe(5);
-    expect(parsePositiveStepInput("0", 4)).toBe(4);
-    expect(parsePositiveStepInput("-2", 4)).toBe(4);
-    expect(parsePositiveStepInput("1.5", 4)).toBe(4);
-    expect(parsePositiveStepInput("abc", 4)).toBe(4);
-    expect(parsePositiveStepInput("", 4)).toBe(4);
+  it("maps all five alignment modes to quickTools.align payloads", () => {
+    expect(buildQuickAlignCall("left")).toEqual({
+      command: "quickTools.align",
+      payload: { mode: "left" },
+    });
+    expect(buildQuickAlignCall("centerH")).toEqual({
+      command: "quickTools.align",
+      payload: { mode: "centerH" },
+    });
+    expect(buildQuickAlignCall("centerV")).toEqual({
+      command: "quickTools.align",
+      payload: { mode: "centerV" },
+    });
+    expect(buildQuickAlignCall("right")).toEqual({
+      command: "quickTools.align",
+      payload: { mode: "right" },
+    });
+    expect(buildQuickAlignCall("distributeH")).toEqual({
+      command: "quickTools.align",
+      payload: { mode: "distributeH" },
+    });
   });
 
   it("formats applied, skipped, failed, and createdName summaries honestly", () => {

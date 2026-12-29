@@ -845,7 +845,7 @@ body,
 
 .ms-qt-align-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -854,82 +854,61 @@ body,
   height: 36px;
   border-radius: 10px;
   border: none;
-  background-color: rgba(255, 255, 255, 0.72);
-  color: #1d3524;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: default;
-}
-
-.ms-qt-align-btn:disabled {
-  opacity: 0.52;
-}
-
-.ms-qt-step-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  background-color: rgba(255, 255, 255, 0.95);
-  border-radius: 10px;
-  padding: 4px 6px;
-  min-width: 0;
-}
-
-.ms-qt-step-label {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #365740;
-  white-space: nowrap;
-}
-
-.ms-qt-step-btn {
-  appearance: none;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 5px;
-  border: none;
-  border-radius: 6px;
-  background-color: #e9f5ec;
+  background-color: rgba(255, 255, 255, 0.94);
   color: #102416;
-  font-size: 13px;
-  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  box-shadow: 0 2px 0 rgba(16, 36, 22, 0.12);
+  transition: transform 80ms ease, background-color 120ms ease;
 }
 
-.ms-qt-step-btn:hover:not(:disabled) {
-  background-color: #d2edd9;
+.ms-qt-align-btn:hover:not(:disabled) {
+  background-color: #ffffff;
+  transform: translateY(-1px);
 }
 
-.ms-qt-step-btn:disabled {
-  opacity: 0.4;
+.ms-qt-align-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ms-qt-align-btn:disabled {
+  opacity: 0.52;
   cursor: default;
 }
 
-.ms-qt-step-input {
-  width: 34px;
-  height: 24px;
-  border: 1px solid #c5e3cc;
-  border-radius: 6px;
-  background-color: #f7fcf8;
+.ms-qt-align-btn--running {
+  background-color: #dff8e5;
+}
+
+.ms-qt-history-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ms-qt-history-btn {
+  appearance: none;
+  height: 30px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.92);
   color: #102416;
   font-family: var(--ms-font-sans);
   font-size: 11px;
   font-weight: 700;
-  text-align: center;
-  padding: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
 }
 
-.ms-qt-step-divider {
-  width: 1px;
-  height: 16px;
-  background-color: #c5e3cc;
-  flex-shrink: 0;
+.ms-qt-history-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
 }
 
 .ms-qt-grid {
@@ -1009,10 +988,6 @@ body,
   .ms-qt-tool-btn {
     height: 46px;
     font-size: 10px;
-  }
-
-  .ms-qt-step-label {
-    display: none;
   }
 }
 

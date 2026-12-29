@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_STEP_VALUE,
+  QUICK_ALIGN_MODES,
   QUICK_TOOL_CATALOG,
+  isValidQuickAlignMode,
   isValidQuickEffectId,
   isValidQuickLayerKind,
   isValidQuickToolId,
-  isValidStepValue,
 } from "../src/shared/models/quickTools";
 
 describe("quickTools shared models and catalog", () => {
@@ -68,17 +68,16 @@ describe("quickTools shared models and catalog", () => {
     expect(isValidQuickToolId(undefined)).toBe(false);
   });
 
-  it("validates step values as positive integers with default 1", () => {
-    expect(DEFAULT_STEP_VALUE).toBe(1);
-    expect(isValidStepValue(1)).toBe(true);
-    expect(isValidStepValue(5)).toBe(true);
-    expect(isValidStepValue(24)).toBe(true);
-    expect(isValidStepValue(0)).toBe(false);
-    expect(isValidStepValue(-1)).toBe(false);
-    expect(isValidStepValue(1.5)).toBe(false);
-    expect(isValidStepValue(Number.NaN)).toBe(false);
-    expect(isValidStepValue(Number.POSITIVE_INFINITY)).toBe(false);
-    expect(isValidStepValue("2")).toBe(false);
-    expect(isValidStepValue(undefined)).toBe(false);
+  it("validates alignment modes strictly", () => {
+    expect(QUICK_ALIGN_MODES).toEqual(["left", "centerH", "centerV", "right", "distributeH"]);
+    expect(isValidQuickAlignMode("left")).toBe(true);
+    expect(isValidQuickAlignMode("centerH")).toBe(true);
+    expect(isValidQuickAlignMode("centerV")).toBe(true);
+    expect(isValidQuickAlignMode("right")).toBe(true);
+    expect(isValidQuickAlignMode("distributeH")).toBe(true);
+    expect(isValidQuickAlignMode("top")).toBe(false);
+    expect(isValidQuickAlignMode("distributeV")).toBe(false);
+    expect(isValidQuickAlignMode("")).toBe(false);
+    expect(isValidQuickAlignMode(undefined)).toBe(false);
   });
 });

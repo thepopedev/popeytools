@@ -8,7 +8,15 @@
  * - Free of browser-specific and ExtendScript-specific runtime APIs.
  */
 
-export const DEFAULT_STEP_VALUE = 1;
+export const QUICK_ALIGN_MODES = [
+  "left",
+  "centerH",
+  "centerV",
+  "right",
+  "distributeH",
+] as const;
+
+export type QuickAlignMode = (typeof QUICK_ALIGN_MODES)[number];
 
 export type QuickLayerKind =
   | "null"
@@ -33,7 +41,12 @@ export type QuickToolCommand =
   | "quickTools.createComp"
   | "quickTools.mirror"
   | "quickTools.freezeFrame"
-  | "quickTools.applyEffect";
+  | "quickTools.applyEffect"
+  | "quickTools.align";
+
+export interface AlignLayersRequest {
+  readonly mode: QuickAlignMode;
+}
 
 export interface QuickToolDefinition {
   readonly id: QuickToolId;
@@ -131,11 +144,9 @@ export function isValidQuickToolId(value: unknown): value is QuickToolId {
   );
 }
 
-export function isValidStepValue(value: unknown): value is number {
+export function isValidQuickAlignMode(value: unknown): value is QuickAlignMode {
   return (
-    typeof value === "number" &&
-    Number.isFinite(value) &&
-    Number.isInteger(value) &&
-    value >= 1
+    typeof value === "string" &&
+    (QUICK_ALIGN_MODES as ReadonlyArray<string>).includes(value)
   );
 }

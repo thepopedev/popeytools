@@ -7,6 +7,7 @@
  *   - quickTools.mirror
  *   - quickTools.freezeFrame
  *   - quickTools.applyEffect
+ *   - quickTools.align
  */
 (function (root) {
   if (!root.MotionSuiteHost) {
@@ -45,6 +46,10 @@
     return requireEngine().applyEffect(payload);
   }
 
+  function handleAlign(payload) {
+    return requireEngine().alignLayers(payload);
+  }
+
   function registerOne(name, handler) {
     if (typeof host.dispatcher.hasCommand === "function" && host.dispatcher.hasCommand(name)) {
       return true;
@@ -61,6 +66,7 @@
     registerOne("quickTools.mirror", handleMirror);
     registerOne("quickTools.freezeFrame", handleFreezeFrame);
     registerOne("quickTools.applyEffect", handleApplyEffect);
+    registerOne("quickTools.align", handleAlign);
     return true;
   }
 
@@ -70,7 +76,8 @@
     createComp: handleCreateComp,
     mirror: handleMirror,
     freezeFrame: handleFreezeFrame,
-    applyEffect: handleApplyEffect
+    applyEffect: handleApplyEffect,
+    align: handleAlign
   };
 
   register();

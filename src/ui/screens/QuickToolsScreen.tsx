@@ -2,9 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { IHostBridge } from "../../shared/bridge/HostBridge";
 import type { JsonValue } from "../../shared/bridge/rpcTypes";
 import {
-  DEFAULT_STEP_VALUE,
   QUICK_TOOL_CATALOG,
-  isValidStepValue,
+  type QuickAlignMode,
   type QuickToolDefinition,
   type QuickToolResult,
 } from "../../shared/models/quickTools";
@@ -21,6 +20,14 @@ export interface QuickToolInvocation {
   readonly payload?: JsonValue;
 }
 
+export const QUICK_ALIGN_LABELS: Record<QuickAlignMode, string> = {
+  left: "Align Left",
+  centerH: "Center Horizontally",
+  centerV: "Center Vertically",
+  right: "Align Right",
+  distributeH: "Distribute Horizontally",
+};
+
 export function buildQuickToolCall(
   tool: QuickToolDefinition,
 ): QuickToolInvocation {
@@ -36,13 +43,11 @@ export function buildQuickToolCall(
   return { command: tool.command };
 }
 
-export function parsePositiveStepInput(raw: string, fallback: number): number {
-  const trimmed = raw.trim();
-  if (!/^\d+$/.test(trimmed)) {
-    return fallback;
-  }
-  const parsed = Number(trimmed);
-  return isValidStepValue(parsed) ? parsed : fallback;
+export function buildQuickAlignCall(mode: QuickAlignMode): QuickToolInvocation {
+  return {
+    command: "quickTools.align",
+    payload: { mode },
+  };
 }
 
 export function formatQuickToolSummary(
@@ -68,9 +73,7 @@ export const QuickToolsScreen: React.FC<QuickToolsScreenProps> = ({
   onBack,
   onMutated,
 }) => {
-  const [stepValue, setStepValue] = useState<number>(DEFAULT_STEP_VALUE);
-  const [stepInput, setStepInput] = useState<string>(String(DEFAULT_STEP_VALUE));
-  const [activeToolId, setActiveToolId] = useState<string | null>(null);
+  const [activeActionId, setActiveActionId] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -84,40 +87,14 @@ export const QuickToolsScreen: React.FC<QuickToolsScreenProps> = ({
     };
   }, []);
 
-  const updateStep = (next: number) => {
-    if (!isValidStepValue(next)) {
-      return;
-    }
-    setStepValue(next);
-    setStepInput(String(next));
-  };
-
-  const handleStepInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value;
-    setStepInput(raw);
-    if (/^\d+$/.test(raw.trim())) {
-      const parsed = Number(raw.trim());
-      if (isValidStepValue(parsed)) {
-        setStepValue(parsed);
-      }
-    }
-  };
-
-  const handleStepInputBlur = () => {
-    const safe = parsePositiveStepInput(stepInput, stepValue);
-    setStepValue(safe);
-    setStepInput(String(safe));
-  };
-
-  const handleRunTool = useCallback(
-    async (tool: QuickToolDefinition) => {
+  const executeInvocation = useCallback(
+    async (actionId: string, title: string, call: QuickToolInvocation) => {
       if (!isConnected || !bridge.isReady() || inFlightRef.current) {
         return;
       }
 
-      const call = buildQuickToolCall(tool);
       inFlightRef.current = true;
-      setActiveToolId(tool.id);
+      setActiveActionId(actionId);
       setStatusMsg(null);
       setErrorMsg(null);
 
@@ -130,7 +107,7 @@ export const QuickToolsScreen: React.FC<QuickToolsScreenProps> = ({
           return;
         }
         if (res.ok) {
-          const summary = formatQuickToolSummary(tool.title, res.data);
+          const summary = formatQuickToolSummary(title, res.data);
           if (res.data.failedCount > 0) {
             const firstReason = res.data.failed[0]?.reason ?? "Operation failed.";
             setErrorMsg(`${summary} (${firstReason})`);
@@ -144,27 +121,43 @@ export const QuickToolsScreen: React.FC<QuickToolsScreenProps> = ({
             onMutated();
           }
         } else {
-          setErrorMsg(`${tool.title}: ${res.error.message}`);
+          setErrorMsg(`${title}: ${res.error.message}`);
         }
       } catch (err) {
         if (!mountedRef.current) {
           return;
         }
         setErrorMsg(
-          err instanceof Error ? err.message : `Failed to run ${tool.title}.`,
+          err instanceof Error ? err.message : `Failed to run ${title}.`,
         );
       } finally {
         inFlightRef.current = false;
         if (mountedRef.current) {
-          setActiveToolId(null);
+          setActiveActionId(null);
         }
       }
     },
     [bridge, isConnected, onMutated],
   );
 
-  const busy = activeToolId !== null;
-  const toolsDisabled = !isConnected || busy;
+  const handleRunTool = useCallback(
+    (tool: QuickToolDefinition) =>
+      executeInvocation(tool.id, tool.title, buildQuickToolCall(tool)),
+    [executeInvocation],
+  );
+
+  const handleAlign = useCallback(
+    (mode: QuickAlignMode) =>
+      executeInvocation(
+        `align:${mode}`,
+        QUICK_ALIGN_LABELS[mode],
+        buildQuickAlignCall(mode),
+      ),
+    [executeInvocation],
+  );
+
+  const busy = activeActionId !== null;
+  const controlsDisabled = !isConnected || busy;
 
   return (
     <main className="ms-scroll ms-qt-host">
@@ -183,15 +176,15 @@ export const QuickToolsScreen: React.FC<QuickToolsScreenProps> = ({
           </button>
         </div>
 
-        {/* Alignment toolbar — visual controls marked unavailable until host commands exist */}
+        {/* Alignment toolbar — connected to quickTools.align */}
         <div className="ms-qt-align-row" role="toolbar" aria-label="Alignment tools">
           <button
             type="button"
-            className="ms-qt-align-btn"
-            disabled
-            aria-disabled="true"
-            title="Align Left (unavailable — host command not implemented)"
-            aria-label="Align Left (unavailable)"
+            className={`ms-qt-align-btn${activeActionId === "align:left" ? " ms-qt-align-btn--running" : ""}`}
+            onClick={() => void handleAlign("left")}
+            disabled={controlsDisabled}
+            title="Align Left"
+            aria-label="Align Left"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <line x1="5" y1="4" x2="5" y2="20" />
@@ -201,11 +194,11 @@ export const QuickToolsScreen: React.FC<QuickToolsScreenProps> = ({
           </button>
           <button
             type="button"
-            className="ms-qt-align-btn"
-            disabled
-            aria-disabled="true"
-            title="Center Horizontally (unavailable — host command not implemented)"
-            aria-label="Center Horizontally (unavailable)"
+            className={`ms-qt-align-btn${activeActionId === "align:centerH" ? " ms-qt-align-btn--running" : ""}`}
+            onClick={() => void handleAlign("centerH")}
+            disabled={controlsDisabled}
+            title="Center Horizontally"
+            aria-label="Center Horizontally"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <line x1="12" y1="4" x2="12" y2="20" />
@@ -215,11 +208,25 @@ export const QuickToolsScreen: React.FC<QuickToolsScreenProps> = ({
           </button>
           <button
             type="button"
-            className="ms-qt-align-btn"
-            disabled
-            aria-disabled="true"
-            title="Align Right (unavailable — host command not implemented)"
-            aria-label="Align Right (unavailable)"
+            className={`ms-qt-align-btn${activeActionId === "align:centerV" ? " ms-qt-align-btn--running" : ""}`}
+            onClick={() => void handleAlign("centerV")}
+            disabled={controlsDisabled}
+            title="Center Vertically"
+            aria-label="Center Vertically"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none" />
+              <rect x="14" y="8" width="4" height="8" rx="1" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className={`ms-qt-align-btn${activeActionId === "align:right" ? " ms-qt-align-btn--running" : ""}`}
+            onClick={() => void handleAlign("right")}
+            disabled={controlsDisabled}
+            title="Align Right"
+            aria-label="Align Right"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <line x1="19" y1="4" x2="19" y2="20" />
@@ -229,11 +236,11 @@ export const QuickToolsScreen: React.FC<QuickToolsScreenProps> = ({
           </button>
           <button
             type="button"
-            className="ms-qt-align-btn"
-            disabled
-            aria-disabled="true"
-            title="Distribute Horizontally (unavailable — host command not implemented)"
-            aria-label="Distribute Horizontally (unavailable)"
+            className={`ms-qt-align-btn${activeActionId === "align:distributeH" ? " ms-qt-align-btn--running" : ""}`}
+            onClick={() => void handleAlign("distributeH")}
+            disabled={controlsDisabled}
+            title="Distribute Horizontally"
+            aria-label="Distribute Horizontally"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <line x1="4" y1="4" x2="4" y2="20" />
@@ -243,69 +250,41 @@ export const QuickToolsScreen: React.FC<QuickToolsScreenProps> = ({
           </button>
         </div>
 
-        {/* Narrow white step-control bar */}
-        <div className="ms-qt-step-bar" role="group" aria-label="Step controls">
+        {/* History controls (Undo / Redo kept; STEP controls removed) */}
+        <div className="ms-qt-history-row" role="group" aria-label="History controls">
           <button
             type="button"
-            className="ms-qt-step-btn"
-            onClick={() => updateStep(stepValue - 1)}
-            disabled={stepValue <= 1}
-            aria-label="Decrease step"
-          >
-            −
-          </button>
-          <span className="ms-qt-step-label">STEP</span>
-          <input
-            type="text"
-            inputMode="numeric"
-            className="ms-qt-step-input"
-            value={stepInput}
-            onChange={handleStepInputChange}
-            onBlur={handleStepInputBlur}
-            aria-label="Step value"
-          />
-          <button
-            type="button"
-            className="ms-qt-step-btn"
-            onClick={() => updateStep(stepValue + 1)}
-            aria-label="Increase step"
-          >
-            +
-          </button>
-          <span className="ms-qt-step-divider" aria-hidden="true" />
-          <button
-            type="button"
-            className="ms-qt-step-btn"
+            className="ms-qt-history-btn"
             disabled
             aria-disabled="true"
             title="Undo (unavailable — command ID unverified)"
             aria-label="Undo (unavailable)"
           >
-            ↶
+            ↶ Undo
           </button>
           <button
             type="button"
-            className="ms-qt-step-btn"
+            className="ms-qt-history-btn"
             disabled
             aria-disabled="true"
             title="Redo (unavailable — command ID unverified)"
             aria-label="Redo (unavailable)"
           >
-            ↷
+            ↷ Redo
           </button>
         </div>
 
         {/* Exact 4x3 Quick Tools button grid */}
         <div className="ms-qt-grid" role="group" aria-label="Quick Tool actions">
           {QUICK_TOOL_CATALOG.map((tool) => {
-            const isRunning = activeToolId === tool.id;
+            const isRunning = activeActionId === tool.id;
             return (
               <button
                 key={tool.id}
                 type="button"
                 className={`ms-qt-tool-btn${isRunning ? " ms-qt-tool-btn--running" : ""}`}
                 onClick={() => void handleRunTool(tool)}
-                disabled={toolsDisabled}
+                disabled={controlsDisabled}
                 title={tool.title}
                 aria-label={tool.title}
               >

@@ -223,6 +223,7 @@ function verifyOutput(filePath) {
     "quickTools.mirror",
     "quickTools.freezeFrame",
     "quickTools.applyEffect",
+    "quickTools.align",
   ]) {
     if (!written.includes(requiredSymbol)) {
       throw new Error(`Expected symbol missing from output: ${requiredSymbol}`);
