@@ -42,6 +42,8 @@ export default [
         LightLayer: "readonly",
         Property: "readonly",
         PropertyGroup: "readonly",
+        PropertyType: "readonly",
+        PropertyValueType: "readonly",
         MaskPropertyGroup: "readonly",
         KeyframeEase: "readonly",
         KeyframeInterpolationType: "readonly",

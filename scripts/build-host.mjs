@@ -12,9 +12,13 @@ const SOURCE_FILES = [
   "src/host/core/response.js",
   "src/host/core/context.js",
   "src/host/core/dispatcher.js",
+  "src/host/core/easing.js",
+  "src/host/core/quickTools.js",
   "src/host/commands/system.js",
   "src/host/commands/diagnostics.js",
   "src/host/commands/context.js",
+  "src/host/commands/easing.js",
+  "src/host/commands/quickTools.js",
   "src/host/entry.js",
 ];
 
@@ -211,6 +215,14 @@ function verifyOutput(filePath) {
     "system.getInfo",
     "diagnostics.getInfo",
     "context.getSnapshot",
+    "easing.getSelection",
+    "easing.applyEase",
+    "easing.applyInterpolation",
+    "quickTools.createLayer",
+    "quickTools.createComp",
+    "quickTools.mirror",
+    "quickTools.freezeFrame",
+    "quickTools.applyEffect",
   ]) {
     if (!written.includes(requiredSymbol)) {
       throw new Error(`Expected symbol missing from output: ${requiredSymbol}`);

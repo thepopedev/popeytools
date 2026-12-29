@@ -7,10 +7,14 @@
  *   3. src/host/core/response.js
  *   4. src/host/core/context.js
  *   5. src/host/core/dispatcher.js
- *   6. src/host/commands/system.js
- *   7. src/host/commands/diagnostics.js
- *   8. src/host/commands/context.js
- *   9. src/host/entry.js
+ *   6. src/host/core/easing.js
+ *   7. src/host/core/quickTools.js
+ *   8. src/host/commands/system.js
+ *   9. src/host/commands/diagnostics.js
+ *  10. src/host/commands/context.js
+ *  11. src/host/commands/easing.js
+ *  12. src/host/commands/quickTools.js
+ *  13. src/host/entry.js
  *
  * Exposes a single global entry function for CEP CSInterface.evalScript:
  *   MotionSuite_dispatch(requestJsonString) -> responseJsonString
@@ -111,6 +115,12 @@
     }
     if (host.commands.context && typeof host.commands.context.register === "function") {
       host.commands.context.register();
+    }
+    if (host.commands.easing && typeof host.commands.easing.register === "function") {
+      host.commands.easing.register();
+    }
+    if (host.commands.quickTools && typeof host.commands.quickTools.register === "function") {
+      host.commands.quickTools.register();
     }
   }
 

@@ -1,0 +1,100 @@
+import type { EasingPreset } from "../models/easing";
+
+/**
+ * Built-in Motion Suite easing presets.
+ *
+ * Values represent After Effects temporal ease influence percentages (0.1..100)
+ * paired with explicit `speedPolicy` ("preserve" or "zero"). They do not claim
+ * to reproduce arbitrary CSS cubic-bezier curves.
+ */
+export const BUILTIN_EASING_PRESETS: ReadonlyArray<EasingPreset> = [
+  {
+    id: "linear",
+    name: "Linear",
+    category: "basic",
+    inInfluence: 33.33,
+    outInfluence: 33.33,
+    outY: 0.3333,
+    inY: 0.6667,
+    mode: "inOut",
+    speedPolicy: "preserve",
+    interpolation: "linear",
+  },
+  {
+    id: "ease-in",
+    name: "Ease In",
+    category: "basic",
+    inInfluence: 70,
+    outInfluence: 33.33,
+    outY: 0,
+    inY: 1,
+    mode: "in",
+    speedPolicy: "zero",
+  },
+  {
+    id: "ease-out",
+    name: "Ease Out",
+    category: "basic",
+    inInfluence: 33.33,
+    outInfluence: 70,
+    outY: 0,
+    inY: 1,
+    mode: "out",
+    speedPolicy: "zero",
+  },
+  {
+    id: "ease-in-out",
+    name: "Ease In/Out",
+    category: "basic",
+    inInfluence: 70,
+    outInfluence: 70,
+    outY: 0,
+    inY: 1,
+    mode: "inOut",
+    speedPolicy: "zero",
+  },
+  {
+    id: "smooth",
+    name: "Smooth",
+    category: "expressive",
+    inInfluence: 60,
+    outInfluence: 60,
+    outY: 0,
+    inY: 1,
+    mode: "inOut",
+    speedPolicy: "preserve",
+  },
+  {
+    id: "snappy",
+    name: "Snappy",
+    category: "expressive",
+    inInfluence: 85,
+    outInfluence: 85,
+    outY: 0,
+    inY: 1,
+    mode: "inOut",
+    speedPolicy: "zero",
+  },
+  {
+    id: "strong",
+    name: "Strong",
+    category: "expressive",
+    inInfluence: 90,
+    outInfluence: 90,
+    outY: 0,
+    inY: 1,
+    mode: "inOut",
+    speedPolicy: "zero",
+  },
+  {
+    id: "gentle",
+    name: "Gentle",
+    category: "utility",
+    inInfluence: 45,
+    outInfluence: 45,
+    outY: 0,
+    inY: 1,
+    mode: "inOut",
+    speedPolicy: "preserve",
+  },
+];
